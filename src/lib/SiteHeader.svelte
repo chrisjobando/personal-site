@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { flushSync } from 'svelte';
   import { IconButton, TopNav } from '@chrisjobando/obando-ui/svelte';
   import lightLogo from '@chrisjobando/obando-ui/brand/glasses-light.svg';
   import darkLogo from '@chrisjobando/obando-ui/brand/glasses-dark.svg';
@@ -12,6 +13,9 @@
   let current = $state('');
   let dark = $state(false);
   let turned = $state(false);
+  const reduceMotion = '(prefers-reduced-motion: reduce)';
+  let pendingTheme: 'light' | 'dark' | undefined;
+  let activeTransition: ViewTransition | undefined;
   let pinned = false;
   let pinTimer = 0;
   let release = () => {};
@@ -26,12 +30,51 @@
     return () => system.removeEventListener('change', read);
   });
 
+  $effect(() => {
+    const reduce = matchMedia(reduceMotion);
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) activeTransition?.skipTransition();
+    };
+    reduce.addEventListener('change', onChange);
+    return () => {
+      reduce.removeEventListener('change', onChange);
+      pendingTheme = undefined;
+      activeTransition?.skipTransition();
+    };
+  });
+
   function toggleTheme() {
-    const theme = dark ? 'light' : 'dark';
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('theme', theme); } catch {}
-    dark = !dark;
-    turned = true;
+    const root = document.documentElement;
+    const theme = (pendingTheme ?? (dark ? 'dark' : 'light')) === 'dark' ? 'light' : 'dark';
+    const applyTheme = () => {
+      pendingTheme = undefined;
+      root.dataset.theme = theme;
+      try { localStorage.setItem('theme', theme); } catch {}
+      dark = theme === 'dark';
+      turned = true;
+    };
+
+    activeTransition?.skipTransition();
+    if (typeof document.startViewTransition !== 'function' || root.dataset.motion !== 'on' || matchMedia(reduceMotion).matches) {
+      applyTheme();
+      return;
+    }
+
+    pendingTheme = theme;
+    root.dataset.themeSwipe = '';
+    const transition = document.startViewTransition(() => {
+      // Skipping the animation does not cancel its update callback.
+      if (activeTransition === transition && pendingTheme === theme) flushSync(applyTheme);
+    });
+    activeTransition = transition;
+
+    const cleanup = () => {
+      if (activeTransition !== transition) return;
+      activeTransition = undefined;
+      delete root.dataset.themeSwipe;
+    };
+    void transition.finished.then(cleanup, cleanup);
+    void transition.ready.catch(() => {});
   }
 
   $effect(() => {
