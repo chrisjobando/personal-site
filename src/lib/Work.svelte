@@ -34,24 +34,29 @@
   // Counts up once when a number scrolls into view. Without motion the final number stays put.
   function countUp(node: HTMLElement) {
     const end = Number(node.dataset.count);
+    const root = document.documentElement;
+    let frame = 0;
     const observer = new IntersectionObserver(entries => {
       if (!entries[0].isIntersecting) return;
       observer.disconnect();
-      if (document.documentElement.dataset.motion !== 'on') return;
+      if (root.dataset.motion !== 'on') return;
       const start = performance.now();
       const tick = (now: number) => {
-        const t = Math.min(1, (now - start) / 1100);
+        const t = root.dataset.motion === 'on' ? Math.max(0, Math.min(1, (now - start) / 1100)) : 1;
         node.textContent = String(Math.round(end * (1 - Math.pow(1 - t, 4))));
-        if (t < 1) requestAnimationFrame(tick);
+        if (t < 1) frame = requestAnimationFrame(tick);
       };
-      requestAnimationFrame(tick);
+      frame = requestAnimationFrame(tick);
     }, { threshold: .7 });
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }
 </script>
 
-<section class="work" id="work" aria-labelledby="work-title">
+<section class="work" id="work" aria-labelledby="work-title" tabindex="-1">
   <div class="section-head">
     <p class="eyebrow">02 · Work</p>
     <h2 id="work-title"><SplitText text="At Microsoft" /></h2>

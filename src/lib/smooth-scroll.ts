@@ -2,7 +2,10 @@
 // ~150ms and feel stuck. This starts immediately and settles gently instead.
 const easeOut = (t: number) => 1 - (1 - t) ** 4;
 
-let cancel: (() => void) | undefined;
+/** Fired on window when a jump finishes or the visitor takes over scrolling. */
+export const GLIDE_END = 'glideend';
+
+let replace: (() => void) | undefined;
 
 function destination(target: HTMLElement) {
   const root = document.documentElement;
@@ -13,28 +16,47 @@ function destination(target: HTMLElement) {
   return Math.max(0, Math.min(top, root.scrollHeight - innerHeight));
 }
 
-function glide(target: HTMLElement, start: number) {
-  cancel?.();
+function glide(target: HTMLElement, start: number, fromUrl?: string) {
+  // A new jump takes over silently, so listeners don't see the old one end.
+  replace?.();
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const distance = Math.abs(destination(target) - start);
-  if (document.documentElement.dataset.motion !== 'on' || distance < 2) {
+  if (reduced.matches || document.documentElement.dataset.motion !== 'on' || distance < 2) {
     scrollTo({ top: destination(target), behavior: 'instant' });
+    dispatchEvent(new Event(GLIDE_END));
     return;
   }
   const duration = Math.min(800, 380 + distance * .08);
   const began = performance.now();
   let frame = 0;
-  const stop = () => {
+  const end = (announce: boolean) => {
     cancelAnimationFrame(frame);
     removeEventListener('wheel', stop);
     removeEventListener('touchstart', stop);
     removeEventListener('keydown', stop);
-    cancel = undefined;
+    removeEventListener('popstate', onHistory);
+    reduced.removeEventListener('change', onMotion);
+    replace = undefined;
+    if (announce) dispatchEvent(new Event(GLIDE_END));
+  };
+  const stop = () => end(true);
+  const onHistory = () => {
+    // The browser may not restore a fragment's starting position while a glide owns the scroll.
+    if (location.href === fromUrl) scrollTo({ top: start, behavior: 'instant' });
+    stop();
+  };
+  const onMotion = () => {
+    if (!reduced.matches) return;
+    scrollTo({ top: destination(target), behavior: 'instant' });
+    stop();
   };
   // Any manual scroll takes over right away.
   addEventListener('wheel', stop, { passive: true });
   addEventListener('touchstart', stop, { passive: true });
   addEventListener('keydown', stop);
-  cancel = stop;
+  addEventListener('popstate', onHistory);
+  reduced.addEventListener('change', onMotion);
+  replace = () => end(false);
   const step = (now: number) => {
     const t = Math.min(1, (now - began) / duration);
     // Re-measure each frame so late-loading images can't throw off the landing spot.
@@ -59,20 +81,29 @@ export function scrollToTarget(target: HTMLElement, focus: HTMLElement = target)
  * it was and glides to the section instead.
  */
 export function smoothAnchors() {
+  let pending = 0;
   const onClick = (event: MouseEvent) => {
     if (document.documentElement.dataset.motion !== 'on') return;
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const id = (event.target as Element | null)?.closest?.('a[href^="#"]')?.getAttribute('href')?.slice(1);
-    const target = id ? document.getElementById(decodeURIComponent(id)) : null;
+    const hash = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('a[href^="#"]')?.hash;
+    if (!hash) return;
+    const target = document.getElementById(decodeURIComponent(hash.slice(1)));
     if (!target) return;
+    // A fragment click may also send popstate. Retire the old glide before its default action.
+    replace?.();
+    cancelAnimationFrame(pending);
     const from = scrollY;
-    requestAnimationFrame(() => {
-      if (Math.abs(scrollY - from) >= 1) glide(target, from);
+    const fromUrl = location.hash === hash ? undefined : location.href;
+    pending = requestAnimationFrame(() => {
+      pending = 0;
+      if (location.hash === hash && Math.abs(scrollY - from) >= 1) glide(target, from, fromUrl);
+      else dispatchEvent(new Event(GLIDE_END));
     });
   };
   document.addEventListener('click', onClick, true);
   return () => {
-    cancel?.();
+    replace?.();
+    cancelAnimationFrame(pending);
     document.removeEventListener('click', onClick, true);
   };
 }

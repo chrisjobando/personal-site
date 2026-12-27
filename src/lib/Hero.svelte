@@ -1,11 +1,29 @@
 <script lang="ts">
   import { Button } from '@chrisjobando/obando-ui/svelte';
+  import type { Attachment } from 'svelte/attachments';
+  import { animateCharacter } from './character';
   import SplitText from './SplitText.svelte';
   import { scrollToTarget } from './smooth-scroll';
 
   const greetings = ['¡Hola!', 'Hi there!', 'Thanks for stopping by.', 'Scroll down for the fun stuff.'];
   let greeting = $state(-1);
-  let art: HTMLImageElement;
+  let live = $state(false);
+  let character: ReturnType<typeof animateCharacter> | undefined;
+
+  // The still doubles as the texture, so the animation starts once it has decoded.
+  const animate: Attachment<HTMLElement> = figure => {
+    const still = figure.querySelector('img')!;
+    const canvas = figure.querySelector('canvas')!;
+    let attached = true;
+    still.decode().then(() => {
+      if (attached) character = animateCharacter(canvas, still, value => (live = value));
+    }, () => {});
+    return () => {
+      attached = false;
+      character?.destroy();
+      character = undefined;
+    };
+  };
 
   function jump(id: string) {
     const target = document.getElementById(id);
@@ -14,16 +32,11 @@
 
   function wave() {
     greeting = (greeting + 1) % greetings.length;
-    if (document.documentElement.dataset.motion !== 'on') return;
-    art.getAnimations().forEach(animation => animation.cancel());
-    art.animate(
-      [{ rotate: '0deg' }, { rotate: '-4deg', offset: .2 }, { rotate: '3.5deg', offset: .42 }, { rotate: '-2deg', offset: .64 }, { rotate: '1deg', offset: .82 }, { rotate: '0deg' }],
-      { duration: 1100, easing: 'cubic-bezier(.2, .7, .2, 1)' }
-    );
+    character?.wave();
   }
 </script>
 
-<section class="hero page" id="top" aria-labelledby="hero-name">
+<section class="hero page" id="top" aria-labelledby="hero-name" tabindex="-1">
   <div class="copy">
     <p class="hello">Hola, I'm</p>
     <h1 id="hero-name" class="name"><SplitText text="Christopher Obando" rise /></h1>
@@ -56,7 +69,12 @@
     <div class="lens" aria-hidden="true"></div>
     <button class="wave" type="button" aria-describedby="bubble" onclick={wave}>
       <span class="cutout"
-        ><img bind:this={art} src="/assets/illustration.webp" alt="Illustration of Christopher waving, wearing a red striped shirt" width="960" height="960" /></span
+        ><span class="figure" {@attach animate}
+          ><img class={['still', live && 'hidden']} src="/assets/character.webp" alt="Illustration of Christopher waving, wearing a red striped shirt, with tattoos on both arms" width="1920" height="1920" fetchpriority="high" /><canvas
+            class={['motion', live && 'live']}
+            aria-hidden="true"
+          ></canvas></span
+        ></span
       >
       <span class="sr-only">Wave back</span>
     </button>
@@ -220,8 +238,20 @@
     cursor: pointer;
   }
   .wave:focus-visible { outline: 3px solid var(--ob-focus); outline-offset: -4%; }
-  .wave img { display: block; width: 100%; height: auto; translate: 0 4%; transform-origin: 50% 96%; }
-  :global(html[data-motion=on]) .wave img { animation: rock 1.2s var(--out) .45s; }
+  .figure { position: relative; display: block; translate: 0 4%; }
+  .still { display: block; width: 100%; height: auto; }
+  .still.hidden { visibility: hidden; }
+  /* The canvas reaches 96 source pixels above the art (character.ts HEADROOM) so the raised
+     fingertips have room mid-wave. That stays inside the 4% shift, so the cutout never clips them. */
+  .motion {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    aspect-ratio: 3000 / 3096;
+    visibility: hidden;
+  }
+  .motion.live { visibility: visible; }
 
   .bubble {
     position: absolute;

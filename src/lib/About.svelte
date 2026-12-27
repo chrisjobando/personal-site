@@ -23,7 +23,7 @@
   const external = 'M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5';
 </script>
 
-<section class="about" id="about" aria-labelledby="about-title">
+<section class="about" id="about" aria-labelledby="about-title" tabindex="-1">
   <div class="section-head">
     <p class="eyebrow">03 · About</p>
     <h2 id="about-title"><SplitText text="Off the clock" /></h2>

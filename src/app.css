@@ -50,6 +50,16 @@ p { text-wrap: pretty; }
   white-space: nowrap;
 }
 
+/* Theme-specific content. A saved theme wins; otherwise the system scheme decides. */
+html[data-theme=light] .only-dark,
+html[data-theme=dark] .only-light { display: none !important; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme=dark]) .only-dark { display: none !important; }
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme=light]) .only-light { display: none !important; }
+}
+
 .page { width: var(--page); margin-inline: auto; }
 
 .section-head { width: var(--page); margin: 0 auto clamp(28px, 4vw, 52px); }
@@ -75,7 +85,6 @@ p { text-wrap: pretty; }
 }
 
 @keyframes rise { from { translate: 0 .5em; rotate: var(--r, 0deg); opacity: 0; } }
-@keyframes rock { 20% { rotate: -4deg; } 42% { rotate: 3.5deg; } 64% { rotate: -2deg; } 82% { rotate: 1deg; } }
 @keyframes pop { from { scale: .5; opacity: 0; } }
 @keyframes spin { to { rotate: 1turn; } }
 @keyframes wiggle { 25% { rotate: -14deg; } 50% { rotate: 10deg; } 75% { rotate: -6deg; } }

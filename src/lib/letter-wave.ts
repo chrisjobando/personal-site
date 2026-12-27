@@ -13,6 +13,7 @@ type Letter = { el: HTMLElement; x: number; y: number; value: number; speed: num
  */
 export const letterWave: Attachment<HTMLElement> = node => {
   const zone = node.parentElement ?? node;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   let letters: Letter[] = [];
   let frame = 0;
   let last = 0;
@@ -101,21 +102,38 @@ export const letterWave: Attachment<HTMLElement> = node => {
     release = window.setTimeout(rest, 260);
   }
 
+  // A lifted finger also fires pointerleave. Let the tap's timer settle the wave instead.
+  function onleave(event: PointerEvent) {
+    if (event.pointerType !== 'touch') rest();
+  }
+
   const reset = () => { if (!frame) letters = []; };
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    clearTimeout(release);
+    frame = 0;
+    for (const { el } of letters) {
+      el.style.removeProperty('transform');
+      el.style.removeProperty('--lift');
+    }
+    letters = [];
+  };
+  const onMotion = () => { if (reduced.matches) stop(); };
   zone.addEventListener('pointermove', onmove);
-  zone.addEventListener('pointerleave', rest);
+  zone.addEventListener('pointerleave', onleave);
   zone.addEventListener('pointerdown', ondown);
   node.addEventListener('animationend', reset);
   window.addEventListener('resize', reset);
+  reduced.addEventListener('change', onMotion);
   document.fonts?.ready.then(reset);
 
   return () => {
-    cancelAnimationFrame(frame);
-    clearTimeout(release);
+    stop();
     zone.removeEventListener('pointermove', onmove);
-    zone.removeEventListener('pointerleave', rest);
+    zone.removeEventListener('pointerleave', onleave);
     zone.removeEventListener('pointerdown', ondown);
     node.removeEventListener('animationend', reset);
     window.removeEventListener('resize', reset);
+    reduced.removeEventListener('change', onMotion);
   };
 };
