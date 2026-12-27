@@ -1,0 +1,102 @@
+:root {
+  --lavender: #c6adf7;
+  --red: #c8231b;
+  --red-deep: #8f1510;
+  /* Cornflower blue. The deep shade stays readable as text on the page background. */
+  --sky: #9dc1f7;
+  --sky-deep: #3a68b8;
+  --tan: #debe8f;
+  --cream: #fff8ec;
+  --ink: #242a3b;
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --out: cubic-bezier(.2, .7, .2, 1);
+  --header: 68px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --page: min(1200px, calc(100% - 2 * var(--gutter)));
+
+  /* Letter hover colors. Each surface supplies colors that stay readable on it. */
+  --hop-0: light-dark(var(--red), #ff7b70);
+  --hop-1: var(--ob-focus);
+  --hop-2: light-dark(var(--sky-deep), var(--sky));
+  --hop-3: light-dark(#8a5d16, var(--tan));
+}
+
+[data-tone] { --tone: var(--lavender); --on-tone: var(--ink); --deep: #7e62b3; }
+[data-tone=red] { --tone: var(--red); --on-tone: var(--cream); --deep: var(--red-deep); }
+[data-tone=sky] { --tone: var(--sky); --deep: var(--sky-deep); }
+[data-tone=tan] { --tone: var(--tan); --deep: #a2804c; }
+
+html { scroll-padding-top: calc(var(--header) + 12px); }
+:is(section, article)[tabindex="-1"]:focus { outline: none; }
+
+body {
+  margin: 0;
+  background: var(--ob-bg);
+  color: var(--ob-text);
+  font: 400 1rem/1.55 var(--ob-body);
+  overflow-x: clip;
+}
+
+img { max-width: 100%; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Theme-specific content. A saved theme wins; otherwise the system scheme decides. */
+html[data-theme=light] .only-dark,
+html[data-theme=dark] .only-light { display: none !important; }
+@media (prefers-color-scheme: light) {
+  html:not([data-theme=dark]) .only-dark { display: none !important; }
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme=light]) .only-light { display: none !important; }
+}
+
+.page { width: var(--page); margin-inline: auto; }
+
+.section-head { width: var(--page); margin: 0 auto clamp(28px, 4vw, 52px); }
+.section-head h2 {
+  margin: .15em 0 .25em;
+  font: 800 clamp(2.5rem, 6vw, 4.6rem)/.95 var(--ob-heading);
+  letter-spacing: -.03em;
+}
+.section-head > p:last-child { max-width: 52ch; margin: 0; color: var(--ob-muted); font-size: 1.12rem; }
+.eyebrow {
+  margin: 0;
+  color: var(--ob-focus);
+  font: 700 .82rem var(--ob-heading);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+/* Split headings. letterWave sets --lift from 0 to 1 near the pointer. */
+.word { display: inline-block; white-space: nowrap; }
+.ch {
+  display: inline-block;
+  color: color-mix(in oklab, var(--hop) calc(var(--lift, 0) * 100%), currentColor);
+}
+
+@keyframes rise { from { translate: 0 .5em; rotate: var(--r, 0deg); opacity: 0; } }
+@keyframes pop { from { scale: .5; opacity: 0; } }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes wiggle { 25% { rotate: -14deg; } 50% { rotate: 10deg; } 75% { rotate: -6deg; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+
+html[data-motion=on] .rise .ch { animation: rise .8s var(--spring) backwards; animation-delay: calc(var(--n) * 24ms + 60ms); }
+
+@media (hover: hover) {
+  html[data-motion=on] :is(.stat, .tile):hover .spin,
+  html[data-motion=on] .icon-link:hover .spin { animation: spin .9s var(--spring); }
+  html[data-motion=on] .tile:hover .wiggle { animation: wiggle .7s var(--out); }
+}
+/* touch-play.ts sets data-play on a tap, or as a card scrolls into view on touch screens. */
+html[data-motion=on] :is(.stat, .tile, .icon-link)[data-play] .spin { animation: spin .9s var(--spring); }
+html[data-motion=on] .tile[data-play] .wiggle { animation: wiggle .7s var(--out); }

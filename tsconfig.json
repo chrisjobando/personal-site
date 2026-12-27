@@ -1,11 +1,14 @@
 {
+  "extends": "$app/tsconfig",
+  "include": ["src", "*"],
   "compilerOptions": {
-    "target": "ESNext",
-    "module": "ESNext",
-    "moduleResolution": "node",
+    "allowJs": true,
+    "checkJs": true,
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
-    "isolatedModules": true,
-    "noEmit": true
-  },
-  "extends": "astro/tsconfigs/strict"
+    "skipLibCheck": true,
+    "strict": true,
+    "types": ["$app/types", "node", "vite/client"],
+    "verbatimModuleSyntax": true
+  }
 }

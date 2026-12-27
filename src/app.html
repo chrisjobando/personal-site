@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="%sveltekit.assets%/favicon.svg" type="image/svg+xml" />
+    <script>
+      {
+        // Apply the saved theme before first paint. Without one, Obando UI follows the system setting.
+        const root = document.documentElement;
+        try {
+          const theme = localStorage.getItem('theme');
+          if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
+        } catch {}
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+        const motion = () => { root.dataset.motion = reduce.matches ? 'off' : 'on'; };
+        motion();
+        reduce.addEventListener('change', motion);
+      }
+    </script>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
