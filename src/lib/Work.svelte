@@ -13,7 +13,7 @@
     },
     {
       tone: 'tan',
-      icon: 'M4 15a8 8 0 1 1 16 0M12 15l4-5M4 19h16',
+      icon: 'meter',
       before: '~',
       count: 51,
       after: '%',
@@ -22,7 +22,7 @@
     },
     {
       tone: 'sky',
-      icon: 'M12 14a4 4 0 1 1-8 0 4 4 0 0 1 8 0M11 11l9-9M17 5l2 2M15 7l2 2',
+      icon: 'legacy',
       before: '',
       count: 6,
       after: ' weeks',
@@ -65,7 +65,20 @@
   <div class="stats page">
     {#each stats as stat (stat.title)}
       <article class="stat" data-tone={stat.tone}>
-        <svg class="icon spin" viewBox="0 0 24 24" aria-hidden="true"><path d={stat.icon} /></svg>
+        {#if stat.icon === 'meter'}
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 15a8 8 0 1 1 16 0M4 19h16" />
+            <path class="meter-needle" d="M12 15l4-5" />
+          </svg>
+        {:else if stat.icon === 'legacy'}
+          <svg class="icon legacy-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 19V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+            <path class="legacy-flap" d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+            <path class="legacy-key" d="M11 15a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm0 0h6v2m-3-2v2" />
+          </svg>
+        {:else}
+          <svg class="icon spin" viewBox="0 0 24 24" aria-hidden="true"><path d={stat.icon} /></svg>
+        {/if}
         <p class="figure">{stat.before}<span data-count={stat.count} {@attach countUp}>{stat.count}</span>{stat.after}</p>
         <h3>{stat.title}</h3>
         <p>{stat.body}</p>
@@ -107,6 +120,74 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
+  .meter-needle {
+    transform-box: view-box;
+    transform-origin: 50% 62.5%; /* Needle pivot: (12, 15) in the 24×24 viewBox. */
+  }
+  @keyframes meter-sweep {
+    0%, 100% { rotate: 0deg; }
+    12% { rotate: -114deg; }
+    56% { rotate: 37deg; }
+    61% { rotate: 32deg; }
+    66% { rotate: 36deg; }
+    71% { rotate: 34deg; }
+  }
+  :global(html[data-motion=on]) .stat:global([data-play]) .meter-needle {
+    animation: meter-sweep .85s var(--out);
+  }
+  @media (hover: hover) {
+    :global(html[data-motion=on]) .stat:hover .meter-needle {
+      animation: meter-sweep .85s var(--out);
+    }
+  }
+
+  .legacy-flap {
+    fill: var(--tone);
+    transform-box: view-box;
+    transform-origin: 50% 83.33%;
+  }
+  .legacy-key {
+    transform-box: view-box;
+    transform-origin: 17px 15px; /* Turn in place around the key shaft. */
+  }
+  @keyframes legacy-key-turn {
+    0%, 23% {
+      transform: none;
+      animation-timing-function: cubic-bezier(.2, .7, .2, 1);
+    }
+    46%, 63% {
+      transform: rotate(-15deg);
+      animation-timing-function: cubic-bezier(.2, .7, .2, 1);
+    }
+    93%, 100% { transform: none; }
+  }
+  @keyframes legacy-flap-crack {
+    0% { transform: none; }
+    39% {
+      transform: none;
+      animation-timing-function: cubic-bezier(.2, .7, .2, 1);
+    }
+    59%, 69% {
+      transform: translateX(1px) skewX(-8deg) scaleY(.83);
+      animation-timing-function: cubic-bezier(.2, .7, .2, 1);
+    }
+    100% { transform: none; }
+  }
+  :global(html[data-motion=on]) .stat:global([data-play]) .legacy-key {
+    animation: legacy-key-turn 720ms linear;
+  }
+  :global(html[data-motion=on]) .stat:global([data-play]) .legacy-flap {
+    animation: legacy-flap-crack 720ms linear;
+  }
+  @media (hover: hover) {
+    :global(html[data-motion=on]) .stat:hover .legacy-key {
+      animation: legacy-key-turn 720ms linear;
+    }
+    :global(html[data-motion=on]) .stat:hover .legacy-flap {
+      animation: legacy-flap-crack 720ms linear;
+    }
+  }
+
   .figure {
     margin: .4em 0 .12em;
     font: 800 clamp(3rem, 6vw, 4.6rem)/1 var(--ob-heading);

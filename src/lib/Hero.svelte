@@ -78,7 +78,12 @@
       >
       <span class="sr-only">Wave back</span>
     </button>
-    <p class="bubble" id="bubble" aria-live="polite">{greeting < 0 ? '' : greetings[greeting]}</p>
+    <p class={['bubble', greeting >= 0 && 'spoken']} id="bubble" aria-live="polite">
+      {greeting < 0 ? '' : greetings[greeting]}
+      <svg class="bubble-tail" viewBox="0 0 40 20" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 2 Q12 7 39 14 Q15 18 0 18" />
+      </svg>
+    </p>
     <p class="credit">Illustration by me</p>
   </div>
 </section>
@@ -256,20 +261,40 @@
   .bubble {
     position: absolute;
     z-index: 2;
-    left: 2%;
-    top: 22%;
+    /* The face starts around a third of the way across the art. Leave room on its left
+       and aim the tail at the near edge of the mouth, including the figure's 4% shift. */
+    right: 68%;
+    top: 29%;
+    box-sizing: border-box;
+    max-width: 30%;
     margin: 0;
-    padding: 10px 16px;
+    padding: clamp(5px, 1.8cqw, 10px) clamp(6px, 2.4cqw, 14px);
     border: 2px solid var(--ob-text);
-    border-radius: 20px 20px 20px 4px;
+    border-radius: 12px;
     background: var(--ob-surface);
     color: var(--ob-text);
-    font: 700 1.1rem var(--ob-heading);
+    font: 700 clamp(.8125rem, 3.6cqw, 1.1rem)/1.2 var(--ob-heading);
+    overflow-wrap: anywhere;
     box-shadow: 4px 4px 0 var(--ob-text);
-    transform-origin: 0 100%;
+    pointer-events: none;
+    transform-origin: 100% 0;
   }
-  .bubble:empty { display: none; }
-  :global(html[data-motion=on]) .bubble:not(:empty) { animation: pop .45s var(--spring); }
+  /* Keep the initially empty live region mounted and available to assistive technology. */
+  .bubble:not(.spoken) { opacity: 0; }
+  :global(html[data-motion=on]) .bubble.spoken { animation: pop .45s var(--spring); }
+  .bubble-tail {
+    position: absolute;
+    left: 100%;
+    top: clamp(5px, 1.2cqw, 7px);
+    width: 4cqw;
+    height: clamp(6px, 2cqw, 11px);
+    overflow: visible;
+    fill: var(--ob-surface);
+    stroke: var(--ob-text);
+    stroke-width: 2px;
+    stroke-linejoin: round;
+  }
+  .bubble-tail path { vector-effect: non-scaling-stroke; }
 
   .credit {
     position: absolute;

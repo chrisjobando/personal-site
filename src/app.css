@@ -29,6 +29,21 @@
 html { scroll-padding-top: calc(var(--header) + 12px); }
 :is(section, article)[tabindex="-1"]:focus { outline: none; }
 
+html[data-theme-swipe]::view-transition { pointer-events: none; }
+html[data-theme-swipe]::view-transition-group(root),
+html[data-theme-swipe]::view-transition-old(root),
+html[data-theme-swipe]::view-transition-new(root) { animation: none; }
+html[data-theme-swipe]::view-transition-old(root),
+html[data-theme-swipe]::view-transition-new(root) { mix-blend-mode: normal; }
+html[data-theme-swipe][data-motion=on]::view-transition-new(root) {
+  animation: theme-swipe .28s var(--out) both;
+}
+html[data-theme-swipe][data-theme=light] { --swipe-start: inset(0 0 100% 0); }
+@keyframes theme-swipe {
+  from { clip-path: var(--swipe-start, inset(100% 0 0 0)); }
+  to { clip-path: inset(0); }
+}
+
 body {
   margin: 0;
   background: var(--ob-bg);
@@ -87,16 +102,22 @@ html[data-theme=dark] .only-light { display: none !important; }
 @keyframes rise { from { translate: 0 .5em; rotate: var(--r, 0deg); opacity: 0; } }
 @keyframes pop { from { scale: .5; opacity: 0; } }
 @keyframes spin { to { rotate: 1turn; } }
+@keyframes icon-bounce {
+  30% { translate: 0 -5px; }
+  55% { translate: 0 0; }
+  73% { translate: 0 -2px; }
+}
 @keyframes wiggle { 25% { rotate: -14deg; } 50% { rotate: 10deg; } 75% { rotate: -6deg; } }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 
 html[data-motion=on] .rise .ch { animation: rise .8s var(--spring) backwards; animation-delay: calc(var(--n) * 24ms + 60ms); }
 
 @media (hover: hover) {
-  html[data-motion=on] :is(.stat, .tile):hover .spin,
-  html[data-motion=on] .icon-link:hover .spin { animation: spin .9s var(--spring); }
+  html[data-motion=on] :is(.stat, .tile):hover .spin { animation: spin .9s var(--spring); }
+  html[data-motion=on] .icon-link:hover .bounce { animation: icon-bounce .42s var(--out); }
   html[data-motion=on] .tile:hover .wiggle { animation: wiggle .7s var(--out); }
 }
 /* touch-play.ts sets data-play on a tap, or as a card scrolls into view on touch screens. */
-html[data-motion=on] :is(.stat, .tile, .icon-link)[data-play] .spin { animation: spin .9s var(--spring); }
+html[data-motion=on] :is(.stat, .tile)[data-play] .spin { animation: spin .9s var(--spring); }
+html[data-motion=on] .icon-link:is(:focus-visible, [data-play]) .bounce { animation: icon-bounce .42s var(--out); }
 html[data-motion=on] .tile[data-play] .wiggle { animation: wiggle .7s var(--out); }

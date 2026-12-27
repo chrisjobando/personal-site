@@ -27,7 +27,7 @@ pnpm preview # serves the production build
 
 - `src/routes/+page.svelte` composes the homepage from the sections in `src/lib`.
 - `src/routes/(plain)` holds pages that work without scripts: notes for the old `/about/`, `/projects/` and `/projects/music-vault/` URLs, plus the 404 page.
-- `src/app.html` applies the saved light or dark theme before the first paint. Without a saved choice, the site follows the system setting.
+- `src/app.html` applies the saved light or dark theme before the first paint. Without a saved choice, the site follows the system setting. The theme button uses a short swipe in browsers that support view transitions and switches instantly with reduced motion.
 - Obando UI is installed from the release archive in `vendor/`. Update the archive and `pnpm-lock.yaml` together.
 - `static/` is copied into the build as is, including `CNAME` for the custom domain.
 - `art/` keeps source artwork that isn't deployed. `art/character-3000.png` is the master for the homepage character; `static/assets/character.webp` is a 1920 px copy.
