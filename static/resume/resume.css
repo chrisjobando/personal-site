@@ -1,0 +1,248 @@
+/* Official static OFL builds of Obando UI's fonts (see fonts/FONT-LICENSES.txt).
+   Chrome embeds variable fonts as Type 3, which some applicant tracking
+   systems read poorly. These files also carry per-weight PostScript names
+   (for example IBMPlexSans-SemiBold), which parsers use to detect bold text. */
+@font-face {
+  font-family: Outfit;
+  src: url('fonts/Outfit-Medium.woff2') format('woff2');
+  font-weight: 500;
+}
+@font-face {
+  font-family: Outfit;
+  src: url('fonts/Outfit-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('fonts/IBMPlexSans-Regular.woff2') format('woff2');
+  font-weight: 400;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('fonts/IBMPlexSans-Medium.woff2') format('woff2');
+  font-weight: 500;
+}
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('fonts/IBMPlexSans-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+}
+
+/* Values from Obando UI v0.7.1 (light theme). */
+:root {
+  --ob-heading: Outfit, system-ui, sans-serif;
+  --ob-body: 'IBM Plex Sans', system-ui, sans-serif;
+  --ob-text: #242a3b;
+  --ob-muted: #5a6273;
+  --ob-accent: #c6adf7;
+  --ob-lift: #694298;
+  --ob-surface-line: #d3d5dc;
+  color-scheme: light;
+}
+
+@page {
+  size: letter;
+  margin: 0.45in 0.5in;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  color: var(--ob-text);
+  background: #fff;
+  font: 400 9.2pt/1.31 var(--ob-body);
+  font-variant-ligatures: no-common-ligatures;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+h1, h2, h3, h4, p, ul { margin: 0; }
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--ob-lift);
+  text-decoration-thickness: 0.5pt;
+  text-underline-offset: 1.5pt;
+}
+
+header {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 2pt 12pt;
+  padding-bottom: 6pt;
+  border-bottom: 2pt solid var(--ob-accent);
+}
+
+h1 {
+  font: 600 21pt/1.05 var(--ob-heading);
+  letter-spacing: -0.01em;
+}
+
+.headline {
+  color: var(--ob-muted);
+  font: 500 11pt/1.2 var(--ob-heading);
+}
+
+.contact {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6pt;
+  padding: 4pt 0 0;
+  list-style: none;
+  color: var(--ob-muted);
+}
+
+.inline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6pt;
+  padding: 0;
+  list-style: none;
+}
+
+.contact li + li::before,
+.inline-list li + li::before {
+  content: '·';
+  margin-right: 6pt;
+  color: var(--ob-lift);
+}
+
+.summary {
+  margin-top: 6pt;
+}
+
+section { margin-top: 8pt; }
+
+h2, h3, h4, .org-head, .position { break-after: avoid; }
+
+.org, li, dl.skills { break-inside: avoid; }
+
+h2 {
+  margin-bottom: 3pt;
+  padding-bottom: 2pt;
+  border-bottom: 0.75pt solid var(--ob-surface-line);
+  color: var(--ob-lift);
+  font: 600 10.5pt/1.2 var(--ob-heading);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* Entries sit about 20pt apart (line to line), well above 1.4x the
+   12-14pt line gap, which simple resume parsers use to split jobs. */
+.org + .org { margin-top: 8.5pt; }
+
+.org.compact + .org.compact { margin-top: 7.5pt; }
+
+.org-head, .position {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12pt;
+}
+
+h3 {
+  font: 600 10.5pt/1.25 var(--ob-heading);
+}
+
+h3 .role {
+  font-family: var(--ob-body);
+  font-size: 9.2pt;
+  font-weight: 500;
+}
+
+/* A spaced separator keeps company and role as separate extracted text. */
+h3 .role::before {
+  content: '·';
+  margin: 0 6pt;
+}
+
+.meta {
+  flex: none;
+  color: var(--ob-muted);
+  font-size: 8.8pt;
+  white-space: nowrap;
+}
+
+.position { margin-top: 2pt; }
+
+.points + .position { margin-top: 8pt; }
+
+h4 {
+  font-size: 9.2pt;
+  font-weight: 600;
+}
+
+/* A text bullet (not a drawn disc) extracts as "•", so parsers keep each
+   wrapped line with its bullet. */
+ul.points {
+  margin-top: 2pt;
+  padding-left: 11pt;
+  list-style-type: '• ';
+}
+
+ul.points li {
+  padding-left: 1pt;
+}
+
+ul.points li + li { margin-top: 1.5pt; }
+
+ul.points li::marker {
+  color: var(--ob-lift);
+  font-size: 0.85em;
+}
+
+strong, .skills dt {
+  font-weight: 600;
+}
+
+dl.skills {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 1.5pt 10pt;
+  margin: 0;
+}
+
+dl.skills dd { margin: 0; }
+
+.muted { color: var(--ob-muted); }
+
+.nowrap { white-space: nowrap; }
+
+/* Screen-only: keep the original print typography, layout and page rules intact. */
+@media screen {
+  html { color-scheme: light; background: white; }
+  body {
+    width: min(8.5in, 100%);
+    min-height: 0;
+    margin: 24px auto;
+    padding: 0.45in 0.5in;
+    outline: 1px solid var(--ob-surface-line);
+    font-size: 15px;
+    line-height: 1.5;
+    color: #242a3b;
+    background: white;
+  }
+}
+
+@media screen and (max-width: 650px) {
+  body { margin: 0; padding: 24px 20px; outline: 0; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+  header { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  h1 { font-size: 32px; }
+  .headline { font-size: 19px; }
+  .contact { display: block; padding: 0; }
+  .contact li + li::before { content: none; }
+  .contact a { display: inline-flex; align-items: center; min-height: 44px; }
+  .org-head, .position { flex-wrap: wrap; gap: 2px 12px; }
+  .meta { white-space: normal; font-size: 14px; }
+  h2 { font-size: 17px; margin-block: 24px 8px; }
+  h3, h4, h3 .role { font-size: 16px; }
+  .nowrap { white-space: normal; }
+  ul.points { padding-left: 18px; }
+  ul.points li + li { margin-top: 6px; }
+  dl.skills { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  dl.skills dd { margin-bottom: 8px; }
+}

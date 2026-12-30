@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Christopher Obando">
+<meta name="description" content="Resume of Christopher Obando, software engineer in Seattle, WA">
+<title>Christopher Obando – Resume</title>
+<link rel="stylesheet" href="resume.css">
+</head>
+<body>
+<header>
+  <h1>Christopher Obando</h1>
+  <p class="headline">Software Engineer</p>
+  <ul class="contact" aria-label="Contact information">
+    <li>Seattle, WA</li>
+    <li><a href="https://chrisobando.dev" target="_blank" rel="noopener noreferrer">chrisobando.dev</a></li>
+    <li><a href="https://www.linkedin.com/in/chrisjobando/" target="_blank" rel="noopener noreferrer">linkedin.com/in/chrisjobando</a></li>
+    <li><a href="https://github.com/chrisjobando" target="_blank" rel="noopener noreferrer">github.com/chrisjobando</a></li>
+  </ul>
+</header>
+
+<main id="resume-content">
+  <p class="summary">Full-stack software engineer with six years at Microsoft across Copilot, OneDrive, SharePoint and Lists, building AI evaluation tooling, APIs and accessible, high-performance web apps. Automates repetitive work with reusable agent skills.</p>
+
+  <section aria-labelledby="experience">
+    <h2 id="experience">Experience</h2>
+
+    <article class="org">
+      <div class="org-head">
+        <h3>Microsoft</h3>
+        <p class="meta">Redmond, WA</p>
+      </div>
+
+      <div class="position">
+        <h4>Software Engineer II</h4>
+        <p class="meta">Sep 2025 – Present</p>
+      </div>
+      <ul class="points">
+        <li>Built early evaluations of how Copilot selects tools and helped build SharePoint tools for it to call.</li>
+        <li>Automated 42 manually run evaluation datasets and helped trace two apparent quality drops to infrastructure changes.</li>
+        <li>As primary developer for customer evaluations, kept results current as scenarios grew from under 20 to 150+ in under a month by building a scheduler that runs LLM-graded Playwright tests across eight cloud machines.</li>
+        <li>Built an evaluation dashboard adopted by my team and by teams in China and India, growing a two-day AI-assisted prototype into a React app on Azure with baseline regression flags and one-click debugging downloads.</li>
+        <li>Set up agent-assisted CI/CD for the team's evaluation tools, often shipping requested features within hours.</li>
+        <li>Mentored a new-graduate engineer on customer engagements, coaching her to build her own coding-agent workflow.</li>
+      </ul>
+
+      <div class="position">
+        <h4>Software Engineer</h4>
+        <p class="meta">Jan 2021 – Sep 2025</p>
+      </div>
+      <ul class="points">
+        <li>Led the front end and built verification APIs for OneDrive Digital Legacy, which lets people give a trusted contact emergency account access; shipped in six weeks through privacy, security and multi-country legal review, with funnel telemetry.</li>
+        <li>Helped the team meet a legal deadline by building a mocked state machine and local state cache, so the UI could be built and tested before the backend was ready.</li>
+        <li>Owned Microsoft Lists Home (about 1M monthly users) and cut P95 time to first interaction by about 51% by reducing <span class="nowrap">re-renders</span>, removing dead code and prefetching favorite and recent lists.</li>
+        <li>Moved Lists field editors from Backbone.js to Preact and Fluent UI with keyboard navigation and support for time zones and non-Gregorian calendars, cutting fallbacks to the legacy date editor from 36% to 0.36%.</li>
+        <li>Rolled out Copilot Image Q&amp;A in OneDrive and built Copilot usage, latency and reliability dashboards for weekly reviews; helped design on-demand loading for commands shared across Lists, SharePoint and OneDrive.</li>
+      </ul>
+    </article>
+
+    <article class="org compact">
+      <div class="org-head">
+        <h3>Ampe<span class="role">Mobile Application Developer Intern</span></h3>
+        <p class="meta">Jun – Dec 2020</p>
+      </div>
+    </article>
+
+    <article class="org compact">
+      <div class="org-head">
+        <h3>Georgia Tech<span class="role">Teaching Assistant</span></h3>
+        <p class="meta">Jan – May 2020</p>
+      </div>
+    </article>
+
+    <article class="org compact">
+      <div class="org-head">
+        <h3>Elavon<span class="role">Software Engineering Intern</span></h3>
+        <p class="meta">Aug – Dec 2019</p>
+      </div>
+    </article>
+  </section>
+
+  <section aria-labelledby="projects" class="projects">
+    <h2 id="projects">Projects</h2>
+    <ul class="points">
+      <li><strong><a href="https://pokedrafter.chrisobando.dev/" target="_blank" rel="noopener noreferrer">PokeDrafter</a></strong>: real-time Pokémon draft app with SvelteKit and Supabase; turns enforced in PostgreSQL, Playwright-tested in CI.</li>
+      <li><strong><a href="https://mcdeckbuilder.chrisobando.dev/" target="_blank" rel="noopener noreferrer">MC Deckbuilder</a></strong>: Marvel Champions deck builder for 1–4 players sharing a collection, with live sync on Supabase.</li>
+      <li><strong><a href="https://ui.chrisobando.dev/" target="_blank" rel="noopener noreferrer">Obando UI</a></strong>: design system with 46 typed Svelte 5 components, light and dark themes and keyboard guidance.</li>
+      <li><strong>Agentic toolkit</strong>: engineering standards and cross-platform agent skills for design review, testing and PR workflows.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="skills">
+    <h2 id="skills">Skills</h2>
+    <dl class="skills">
+      <dt>Languages</dt>
+      <dd>TypeScript, Python, JavaScript, SQL, C#, HTML, CSS · Spoken: English, Spanish (bilingual)</dd>
+      <dt>Frameworks and platforms</dt>
+      <dd>React (React.js), Node.js, REST APIs, PostgreSQL, Azure, Svelte and SvelteKit</dd>
+      <dt>Quality and delivery</dt>
+      <dd>CI/CD, GitHub Actions, Playwright, Vitest, accessibility (WCAG), staged rollouts, telemetry</dd>
+      <dt>AI</dt>
+      <dd>LLM evaluation and AI grading, MCP, agent skills, GitHub Copilot, Claude Code, Claude, GPT</dd>
+    </dl>
+  </section>
+
+  <section aria-labelledby="education">
+    <h2 id="education">Education</h2>
+    <div class="org-head">
+      <h3>Georgia Institute of Technology<span class="role">B.S. Computer Science, with High Honor</span></h3>
+      <p class="meta">Dec 2020</p>
+    </div>
+    <p class="muted">Exchange study at Universidad Carlos III de Madrid, 2019.</p>
+  </section>
+
+  <section aria-labelledby="community">
+    <h2 id="community">Leadership and community</h2>
+    <ul class="points">
+      <li><strong>SOMOS</strong>, early-career branch of HOLA, Microsoft's Hispanic and Latinx employee group: planned networking events and budgets.</li>
+      <li><strong>Ballard Food Bank</strong>: volunteer twice a week, packing meals and preparing food.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

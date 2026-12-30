@@ -30,6 +30,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test:activity
+      - run: pnpm test:resume
       - run: pnpm build
       - name: Upload the site
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

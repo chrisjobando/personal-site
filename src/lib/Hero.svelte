@@ -1,9 +1,92 @@
 <script lang="ts">
-  import { Button } from '@chrisjobando/obando-ui/svelte';
+  import { Button, Dialog } from '@chrisjobando/obando-ui/svelte';
   import type { Attachment } from 'svelte/attachments';
   import { animateCharacter } from './character';
   import SplitText from './SplitText.svelte';
   import { scrollToTarget } from './smooth-scroll';
+
+  let resumeOpen = $state(false);
+  let resumeStatus = $state<'loading' | 'ready' | 'error'>('loading');
+  let resumeAttempt = $state(0);
+  let resumeTrigger: HTMLElement | undefined;
+
+  function showResume(event: MouseEvent) {
+    resumeTrigger = event.currentTarget as HTMLElement;
+    resumeStatus = 'loading';
+    resumeOpen = true;
+  }
+
+  function retryResume(event: MouseEvent) {
+    // Keep focus in the modal when the retry button is removed.
+    (event.currentTarget as HTMLElement).closest('dialog')
+      ?.querySelector<HTMLButtonElement>('.ob-dialog-heading button')?.focus();
+    resumeStatus = 'loading';
+    resumeAttempt++;
+  }
+
+  // The conditional content owns the page lock for exactly the modal's lifetime.
+  const lockResumePage: Attachment<HTMLElement> = () => {
+    const properties = ['overflow', 'overflow-x', 'overflow-y'];
+    const saved = [document.documentElement, document.body].map(node => ({
+      node,
+      declarations: Array.from(node.style).filter(property => properties.includes(property))
+        .map(property => ({
+          property,
+          value: node.style.getPropertyValue(property),
+          priority: node.style.getPropertyPriority(property)
+        }))
+    }));
+    for (const { node } of saved) node.style.setProperty('overflow', 'hidden', 'important');
+    return () => {
+      for (const { node, declarations } of saved) {
+        for (const property of properties) node.style.removeProperty(property);
+        for (const { property, value, priority } of declarations) {
+          node.style.setProperty(property, value, priority);
+        }
+      }
+      const trigger = resumeTrigger;
+      queueMicrotask(() => {
+        if (!resumeOpen && trigger?.isConnected) trigger.focus({ preventScroll: true });
+      });
+    };
+  };
+
+  const loadResume: Attachment<HTMLIFrameElement> = frame => {
+    let resumeDocument: Document | null = null;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      event.stopPropagation();
+      resumeOpen = false;
+    };
+    const timeout = setTimeout(() => { resumeStatus = 'error'; }, 15000);
+    const loaded = () => {
+      clearTimeout(timeout);
+      resumeDocument?.removeEventListener('keydown', escape, true);
+      resumeDocument = frame.contentDocument;
+      // Frame keyboard events do not bubble into the parent document.
+      resumeDocument?.addEventListener('keydown', escape, true);
+      if (!resumeDocument?.querySelector('#resume-content')) {
+        console.error('Resume viewer: /resume/ did not contain #resume-content.');
+        resumeStatus = 'error';
+        return;
+      }
+      resumeStatus = 'ready';
+    };
+    const failed = () => {
+      clearTimeout(timeout);
+      console.error('Resume viewer: /resume/ failed to load.');
+      resumeStatus = 'error';
+    };
+    frame.addEventListener('load', loaded);
+    frame.addEventListener('error', failed);
+    return () => {
+      clearTimeout(timeout);
+      frame.removeEventListener('load', loaded);
+      frame.removeEventListener('error', failed);
+      resumeDocument?.removeEventListener('keydown', escape, true);
+    };
+  };
 
   const greetings = ['¡Hola!', 'Hi there!', 'Thanks for stopping by.', 'Scroll down for the fun stuff.'];
   let greeting = $state(-1);
@@ -55,13 +138,11 @@
         See what I've built
         <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
       </Button>
-      <Button variant="secondary" class="meet" onclick={() => jump('about')}>
-        <span class="badge" aria-hidden="true"
-          ><svg class="hand" viewBox="0 0 24 24"
-            ><path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11.5V5a1.5 1.5 0 0 1 3 0v6.5M14 11.5V6a1.5 1.5 0 0 1 3 0v6.5M17 11a1.5 1.5 0 0 1 3 0v3.5a7 7 0 0 1-7 7h-.5a6.5 6.5 0 0 1-5.1-2.5l-3-3.8a1.6 1.6 0 0 1 2.5-2L8 15" /><path
-              d="M4.5 7.5a5 5 0 0 1 1.8-3.2M2.5 6a8 8 0 0 1 2.2-3.6" /></svg
-          ></span>
-        Who I am
+      <Button variant="secondary" class="meet" aria-haspopup="dialog" onclick={showResume}>
+        <span class="badge" aria-hidden="true">
+          <svg class="resume-icon" viewBox="0 0 24 24"><path d="M14 3H6v18h12V7l-4-4ZM14 3v5h4M9 12h6M9 16h6" /></svg>
+        </span>
+        View resume
       </Button>
     </div>
   </div>
@@ -84,11 +165,84 @@
         <path d="M0 2 Q12 7 39 14 Q15 18 0 18" />
       </svg>
     </p>
-    <p class="credit">Illustration by me</p>
   </div>
 </section>
 
+<div class="resume-viewer">
+  <Dialog title="Resume · Christopher Obando" bind:open={resumeOpen}
+    oncancel={event => { event.preventDefault(); resumeOpen = false; }}>
+    {#if resumeOpen}
+      <div class="resume-document" {@attach lockResumePage}>
+        <div class={resumeStatus === 'ready' ? 'sr-only' : 'resume-feedback'} role="status" aria-live="polite">
+          {#if resumeStatus === 'loading'}
+            Loading resume…
+          {:else if resumeStatus === 'error'}
+            Resume could not load.
+          {:else}
+            Resume ready.
+          {/if}
+        </div>
+        {#if resumeStatus === 'error'}
+          <div class="resume-retry">
+            <Button variant="secondary" onclick={retryResume}>Try again</Button>
+          </div>
+        {/if}
+        {#key resumeAttempt}
+          <iframe class="resume-frame" title="Christopher Obando’s resume" src="/resume/"
+            hidden={resumeStatus === 'error'} {@attach loadResume}></iframe>
+        {/key}
+      </div>
+    {/if}
+  </Dialog>
+</div>
+
 <style>
+  .resume-viewer :global(.ob-dialog) {
+    color-scheme: inherit;
+    box-sizing: border-box;
+    width: min(900px, 92vw);
+    max-width: 92vw;
+    height: 90dvh;
+    max-height: 90dvh;
+    padding: 0;
+    overflow: hidden;
+    color: var(--ob-text);
+    background: var(--ob-bg);
+  }
+  .resume-viewer :global(.ob-dialog[open]) { display: flex; flex-direction: column; }
+  .resume-viewer :global(.ob-dialog-heading) {
+    flex: none;
+    margin: 0;
+    padding: 16px 20px;
+    gap: 12px;
+    background: var(--ob-bg);
+    border-bottom: 1px solid var(--ob-surface-line);
+  }
+  .resume-viewer :global(.ob-dialog-heading h2) { min-width: 0; margin: 0; font-size: 1.1rem; overflow-wrap: anywhere; }
+  .resume-viewer :global(.ob-dialog-heading .ob-button) { flex-shrink: 0; min-height: 44px; }
+  .resume-document { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; }
+  .resume-feedback { flex: none; padding: 8px 20px; color: var(--ob-muted); font-size: .875rem; }
+  .resume-retry { padding: 0 20px 20px; overflow: auto; }
+  .resume-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: white; color-scheme: light; }
+  .resume-frame[hidden] { display: none; }
+  @media (max-width: 650px) {
+    .resume-viewer :global(.ob-dialog) {
+      width: 100%;
+      max-width: 100%;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+    .resume-viewer :global(.ob-dialog-heading) {
+      padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left));
+    }
+    .resume-feedback { padding-inline: 12px; }
+    .resume-retry { padding-inline: 12px; }
+    .resume-document { padding-bottom: env(safe-area-inset-bottom); }
+  }
+
   .hero {
     display: grid;
     grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
@@ -169,7 +323,7 @@
   :global(html[data-motion=on]) .arrow { animation: nudge 1s var(--out) 1.6s 2; }
   @keyframes nudge { 30% { translate: 0 5px; } 60% { translate: 0 -1px; } }
 
-  /* The secondary action matches the CTA's size as an outlined pill, led by a waving hand. */
+  /* The secondary action matches the CTA's size, led by a document badge. */
   .actions :global(.ob-button.meet) {
     --ob-button-tint: color-mix(in oklab, var(--ob-focus) 16%, transparent);
     min-height: 58px;
@@ -189,21 +343,15 @@
     background: var(--lavender);
     color: var(--ink);
   }
-  .hand {
+  .resume-icon {
     width: 24px;
     height: 24px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.9;
+    stroke-width: 1.8;
     stroke-linecap: round;
     stroke-linejoin: round;
-    transform-origin: 60% 90%;
   }
-  @media (hover: hover) {
-    :global(html[data-motion=on] .actions .ob-button.meet:hover) .hand { animation: hello .9s var(--out); }
-  }
-  :global(html[data-motion=on] .actions .ob-button.meet[data-play]) .hand { animation: hello .9s var(--out); }
-  @keyframes hello { 20% { rotate: 16deg; } 40% { rotate: -10deg; } 60% { rotate: 14deg; } 80% { rotate: -4deg; } }
 
   .art {
     --ring: clamp(10px, 1.6vw, 18px);
@@ -295,16 +443,6 @@
     stroke-linejoin: round;
   }
   .bubble-tail path { vector-effect: non-scaling-stroke; }
-
-  .credit {
-    position: absolute;
-    right: 4%;
-    bottom: -4px;
-    margin: 0;
-    color: var(--ob-muted);
-    font-size: .85rem;
-    font-style: italic;
-  }
 
   @media (max-width: 900px) {
     .hero { grid-template-columns: 1fr; min-height: 0; }
