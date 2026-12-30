@@ -18,6 +18,7 @@ Open the URL Vite prints, usually http://localhost:5173/.
 ```sh
 pnpm check   # Svelte and TypeScript diagnostics
 pnpm test:activity # local activity snapshot tests
+pnpm test:resume # public resume asset checks
 pnpm build   # writes the static site to build/
 pnpm preview # serves the production build
 ```
@@ -53,6 +54,19 @@ The loopback service serves only the current snapshot and its referenced covers 
 
 On the current Windows host, the activity service and tunnel run as separate sign-in scheduled tasks. The service uses a standalone runtime copy outside the checkout, so moving the repository does not stop it. Changes to `scripts/activity.mjs` do not update that copy automatically: deploy the reviewed file to the runtime and restart the activity task. The host must be running and signed in for the tasks to run.
 
+## Public resume
+
+The hero's **View resume** button opens an on-page dialog that loads `/resume/` only while open. `static/resume/index.html` also works directly without JavaScript. Its stylesheet and five fonts use relative paths, so the checked-in folder is self-contained on GitHub Pages. The paper stays light in either site theme; screen-only responsive rules leave the original print layout intact.
+
+The approved master lives in the separate private resume toolkit, not in this application's build or runtime. To refresh the published copy:
+
+1. Review the master HTML and stylesheet for publication. Preserve the approved facts and wording; omit the entire contact item marked `data-email`, not just its appearance. Do not copy email addresses, phone numbers, private notes/configuration, or application PDFs.
+2. Update `static/resume/index.html` and `resume.css`. Keep the `resume-content` main landmark used by the dialog's load check, the relative stylesheet/font URLs, and the screen-only phone wrapping rules. External HTTPS links must use `target="_blank" rel="noopener noreferrer"` so they do not replace the embedded document.
+3. If the fonts change, copy only the used font files and their relevant notices into `static/resume/fonts/`. The current unmodified Outfit and IBM Plex Sans builds are covered by `FONT-LICENSES.txt`.
+4. Run `pnpm test:resume`, `pnpm check` and `pnpm build`, then verify `/resume/` directly and the homepage dialog at desktop and phone widths, including loading failure/retry, Escape from inside the document, Close focus restoration, and printing. No toolkit build or local source path is needed to serve the site.
+
+The public resume uses normal indexing defaults, like the source document; no prototype `noindex` policy is carried over.
+
 ## Deploy
 
-`.github/workflows/deploy.yml` runs `pnpm check`, `pnpm test:activity` and `pnpm build` on every pull request. A push to `main` also publishes `build/` to GitHub Pages.
+`.github/workflows/deploy.yml` runs `pnpm check`, `pnpm test:activity`, `pnpm test:resume` and `pnpm build` on every pull request. A push to `main` also publishes `build/` to GitHub Pages.

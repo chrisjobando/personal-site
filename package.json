@@ -1,6 +1,6 @@
 {
   "name": "personal-site",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "type": "module",
   "imports": {
@@ -16,7 +16,8 @@
     "preview": "vite preview",
     "prepare": "svelte-kit sync",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test:activity": "node --test scripts/activity.test.mjs"
+    "test:activity": "node --test scripts/activity.test.mjs",
+    "test:resume": "node --test scripts/resume.test.mjs"
   },
   "dependencies": {
     "@chrisjobando/obando-ui": "file:vendor/obando-ui-0.7.3.tgz",
