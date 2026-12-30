@@ -1,6 +1,6 @@
 {
   "name": "personal-site",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "type": "module",
   "imports": {
@@ -15,10 +15,12 @@
     "build": "vite build",
     "preview": "vite preview",
     "prepare": "svelte-kit sync",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test:activity": "node --test scripts/activity.test.mjs"
   },
   "dependencies": {
-    "@chrisjobando/obando-ui": "file:vendor/obando-ui-0.7.3.tgz"
+    "@chrisjobando/obando-ui": "file:vendor/obando-ui-0.7.3.tgz",
+    "fast-xml-parser": "^5.12.2"
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^4.0.2",

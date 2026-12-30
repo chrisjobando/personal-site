@@ -313,8 +313,8 @@
 
   .showcase {
     display: grid;
-    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
-    column-gap: clamp(24px, 4vw, 64px);
+    grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr);
+    column-gap: clamp(24px, 3vw, 48px);
     align-items: start;
   }
 
@@ -352,9 +352,9 @@
 
   /* The sticky column budgets its height so the whole window, browser bar included, stays on screen. */
   .stage-col {
-    --pad: clamp(18px, 2.6vw, 36px);
+    --pad: clamp(12px, 1.8vw, 24px);
     --chrome: 86px;
-    --stage-height: min(560px, calc(100svh - var(--header) - 64px));
+    --stage-height: min(720px, calc(100svh - var(--header) - 32px));
     position: sticky;
     top: calc(var(--header) + (100svh - var(--header) - var(--stage-height)) / 2);
   }
